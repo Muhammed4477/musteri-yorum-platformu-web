@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: musteri-yorum-platformu
+    runtime: node
+    buildCommand: npm install
+    startCommand: node sunucu.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRE
+        value: 7d
+      - key: DB_HOST
+        fromDatabase:
+          name: musteri-yorum-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: musteri-yorum-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: musteri-yorum-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: musteri-yorum-db
+          property: user
+      - key: DB_PASS
+        fromDatabase:
+          name: musteri-yorum-db
+          property: password
+      - key: YZ_API_URL
+        value: ""
+
+databases:
+  - name: musteri-yorum-db
+    databaseName: musteri_yorum
+    user: musteri_user
+    plan: free
