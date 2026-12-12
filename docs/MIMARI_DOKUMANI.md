@@ -1,6 +1,6 @@
-# MÜŞTERİYORUM YÖNETİM PLATFORMU — PROJE KAYNAK DOKÜMANI
+# MÜŞTERİYORUM YÖNETİM PLATFORMU — MİMARİ VE TEKNİK DOKÜMAN
 
-> Bu doküman, projenin **her teknik ve işlevsel detayını** içerir. Hocaya sunum sırasında bir referans rehberi olarak kullanılabilir. Tüm kararların gerekçesi, alternatifleri ve nasıl çalıştığı açıklanmıştır.
+> Bu doküman, projenin mimari yapısını, teknoloji seçimlerinin gerekçelerini, veritabanı şemasını, API uç noktalarını ve güvenlik tasarımını ayrıntılı olarak açıklar.
 
 ---
 
@@ -112,7 +112,7 @@ Bu proje **iki dersin birleşimi** olarak tasarlanmıştır:
 
 ## 2. KULLANILAN TEKNOLOJİLER
 
-> **Hocaya nasıl anlatırım:** Her teknoloji için "Ne işe yarar → Burada nerede kullandım → Neden bunu seçtim" formatında anlatacağım.
+> Her teknoloji bileşeni; kullanım amacı, projedeki rolü ve tercih edilme gerekçesi açısından aşağıda özetlenmiştir.
 
 ### 2.1 FRONTEND
 
@@ -618,7 +618,7 @@ Toplu CSV/Excel yükleme log'u.
 | Sayfa / İşlem | musteri | user | admin |
 |---------------|:-------:|:----:|:-----:|
 | `/` (Landing) | ✓ | ✓ | ✓ |
-| `/login.html` | ✓ | ✓ | ✓ |
+| `/giris.html` | ✓ | ✓ | ✓ |
 | `/musteri/*` | ✓ | ✗ | ✗ |
 | `/dashboard/` | ✗ | ✓ | ✓ |
 | `/reviews/*` | ✗ | ✓ | ✓ |
@@ -838,7 +838,7 @@ router.delete('/users/:id', authMiddleware, authorize('admin'), handler);
 | URL | Rol | Amaç | İçerik | API'ler |
 |-----|-----|------|--------|---------|
 | `/` | Public | Landing page | Hero, 2 CTA kart (Müşteri/İşletme), istatistikler, "Nasıl Çalışır" 3 adım | `GET /api/stats/public` |
-| `/login.html` | Public | Giriş + Kayıt | Tab'lı form, hesap türü radio, hash desteği (`#register-musteri`) | `POST /api/auth/login`, `POST /api/auth/register` |
+| `/giris.html` | Public | Giriş + Kayıt | Tab'lı form, hesap türü radio, hash desteği (`#register-musteri`) | `POST /api/auth/login`, `POST /api/auth/register` |
 | `/dashboard/` | user, admin | Ana özet | 4 stat kart, 3 grafik (pasta/çubuk/çizgi), son yorumlar | `GET /api/analysis/summary`, `GET /api/reviews?limit=5` |
 | `/reviews/` | user, admin | Yorum listesi | Tablo + filtre (arama, kategori, puan, tarih) + sayfalama | `GET /api/reviews`, `DELETE` |
 | `/reviews/add.html` | user, admin | Yorum ekle | Form: müşteri adı, kategori, yorum, puan (yıldız) | `POST /api/reviews` |
@@ -854,8 +854,8 @@ router.delete('/users/:id', authMiddleware, authorize('admin'), handler);
 | `/musteri/isletme.html?id=X` | musteri | İşletme detay | Hero, özet kartları, yorum listesi, "Yorum Bırak" modali | `GET /api/businesses/:id`, `POST /api/musteri/yorum` |
 | `/musteri/yorumlarim.html` | musteri | Yorumlarım | Kart listesi (işletme adı, puan, duygu) + sil | `GET /api/musteri/yorumlarim`, `DELETE` |
 | `/musteri/profil.html` | musteri | Müşteri profil | Form | `GET/PUT /api/auth/me` |
-| `/contact/index.html` | Public | İletişim | Form (lokal) | — |
-| `/about/index.html` | Public | Hakkımızda | Misyon, özellik kartları | `GET /api/stats/public` |
+| `/iletisim/index.html` | Public | İletişim | Form (lokal) | — |
+| `/hakkinda/index.html` | Public | Hakkımızda | Misyon, özellik kartları | `GET /api/stats/public` |
 
 ---
 
@@ -1066,15 +1066,15 @@ cd musteri-yorum-platformu
 npm install
 ```
 
-`.env` dosyası proje kökünde olmalı:
+`.env` dosyası proje kökünde olmalı (`.env.example` dosyasından kopyalanarak oluşturulur):
 ```env
 PORT=3000
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=musteri_yorum
-DB_USER=muhammedclk
-DB_PASS=
-JWT_SECRET=gizli_anahtar_123
+DB_USER=kullanici_adiniz
+DB_PASS=sifreniz
+JWT_SECRET=guclu_rastgele_bir_anahtar_buraya
 JWT_EXPIRE=7d
 YZ_API_URL=http://localhost:8000/api/analyze
 ```
@@ -1098,8 +1098,8 @@ uvicorn main:app --reload --port 8000
 
 **Terminal 2 — Web Platformu:**
 ```bash
-cd musteri-yorum-platformu
-node server.js
+cd musteri-yorum-platformu-web
+npm start
 ```
 > Web: http://localhost:3000
 
@@ -1110,17 +1110,11 @@ node server.js
 - 5 kategori seed edilir (Hizmet, Ürün, Fiyat, Hijyen, Teslimat)
 - "Genel" varsayılan işletmesi oluşturulur
 
-### G) Test Hesapları (Mevcut)
+### G) Yönetici (Admin) Yetkisi Tanımlama
 
-| Rol | Email | Şifre |
-|-----|-------|-------|
-| Müşteri | `ayse@test.com` | `123456` |
-| İşletme Sahibi | `mehmet@test.com` | `123456` |
-| Test (user) | `test@test.com` | `123456` |
-
-**Admin yapmak için:**
+Kayıt ekranından oluşturduğunuz bir hesaba yönetici yetkisi vermek için:
 ```sql
-psql musteri_yorum -c "UPDATE users SET rol='admin' WHERE email='test@test.com';"
+psql musteri_yorum -c "UPDATE users SET rol='admin' WHERE email='kullanici@ornek.com';"
 ```
 
 ---
@@ -1140,7 +1134,7 @@ psql musteri_yorum -c "UPDATE users SET rol='admin' WHERE email='test@test.com';
 | 9 | Excel rapor indirme | `routes/reports.js` | xlsx ile veri export |
 | 10 | Yorum kategorileri | Kategori tablosu + seed | 5 kategori (Hizmet, Ürün, vb.) |
 | 11 | Yönetici paneli | `public/admin/` | Kullanıcı, işletme, yorum yönetimi |
-| 12 | İletişim formu | `public/contact/index.html` | Lokal form |
+| 12 | İletişim formu | `arayuz/iletisim/index.html` | Lokal form |
 | 13 | Duyarlı tasarım | `public/css/style.css` | Bootstrap grid + media queries |
 | 14 | **Müşteri rolü ile yorum** | `routes/musteri.js`, `public/musteri/` | 4 yeni sayfa |
 | 15 | **İşletme profil sayfaları** | `public/musteri/isletme.html` | Detay + yorum modali |
@@ -1150,7 +1144,7 @@ psql musteri_yorum -c "UPDATE users SET rol='admin' WHERE email='test@test.com';
 
 ---
 
-## 12. SIK SORULAN SORULAR (Hoca Soracak Olursa)
+## 12. SIK SORULAN TEKNİK SORULAR VE MİMARİ KARARLAR
 
 #### S1: "Neden Node.js seçtin?"
 **C:** JavaScript hem frontend hem backend'de aynı dil olunca öğrenme yükü düşüyor. Asenkron I/O modeli sayesinde çok sayıda eşzamanlı isteği verimli işliyor. Ayrıca npm ekosistemi 2 milyon+ paketle çok zengin. PHP veya Java'ya göre kurulumu ve geliştirme döngüsü çok daha hızlı.
@@ -1367,25 +1361,19 @@ Denenebilecekler ama yapmadım:
 - **Hepsiburada Sentiment Dataset**: https://www.kaggle.com/datasets/burhanbilenn/turkish-customer-reviews-for-binary-classification
 
 #### Diğer
-- **Stack Overflow**: https://stackoverflow.com (sorun çözmede)
-- **GitHub Copilot / ChatGPT**: Geliştirme sürecinde asistan olarak
+- **Stack Overflow**: https://stackoverflow.com (teknik araştırma ve hata giderme)
 
 ---
 
-## ✅ SON SÖZ
+## ✅ ÖZET
 
-Bu doküman, projenin **A'dan Z'ye her detayını** içerir:
+Bu teknik doküman, MüşteriYorum platformunun mimari ve işlevsel ayrıntılarını bir araya getirir:
 - Teknoloji seçimlerinin **gerekçeleri**
-- **6 veritabanı tablosunun** her sütunu
-- **40+ API endpoint'i** request/response örnekleriyle
-- **18+ sayfanın** içeriği ve API ilişkileri
-- **3 rolün** erişim matrisi
-- **YZ modelinin** eğitim süreci ve başarı metrikleri
-- **20+ olası soruya** hazırlıklı cevaplar
-- **10 zorluk ve çözümü**
-
-Bu dokümanı okuyan biri, projenin her detayını anlayabilir; hocaya karşı **her soruya hazırlıklı** olarak sunum yapabilirsiniz.
+- **6 veritabanı tablosunun** şema ve ilişki detayları
+- **API uç noktaları** ve rol tabanlı erişim matrisi
+- **Yapay zeka servisi** entegrasyonu ve değerlendirme metrikleri
+- **Mimari kararlar**, karşılaşılan teknik sorunlar ve çözüm yaklaşımları
 
 ---
 
-*Doküman versiyonu: 1.0 — Müşteri rolü eklendi, Türkçe karakter sorunu çözüldü, analiz kartları tıklanabilir hale getirildi.*
+*Doküman sürümü: 1.1*

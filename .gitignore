@@ -1,24 +1,29 @@
 # Bağımlılıklar
 node_modules/
 
-# Ortam değişkenleri (GİZLİ - asla commit etme)
+# Ortam değişkenleri ve gizli anahtarlar (ASLA commit etmeyin)
 .env
+.env.*
+!.env.example
+*.pem
+*.key
 
 # Yüklenen dosyalar (klasör yapısı korunsun, içerik ignore edilsin)
 uploads/*
 !uploads/.gitkeep
 yuklemeler/
 
-# PDF / HTML build dosyaları
-PROJE_KAYNAK_DOKUMANI.pdf
+# PDF / HTML build çıktıları
+*.pdf
 PROJE_KAYNAK_DOKUMANI.html
+docs/*.html
 md_to_pdf.py
 
 # Log dosyaları
 *.log
 npm-debug.log*
 
-# OS dosyaları
+# İşletim sistemi dosyaları
 .DS_Store
 Thumbs.db
 
@@ -28,5 +33,5 @@ Thumbs.db
 *.swp
 *.swo
 
-# Test verileri
+# Yerel test verileri
 test.csv

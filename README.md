@@ -1,190 +1,231 @@
-# 🛍️ MüşteriYorum Platformu
-## Türkçe Müşteri Yorumlarını Yapay Zeka ile Analiz Eden Çok Rollü Web Platformu
+# MüşteriYorum Platformu
 
-> **Muhammed Çelik** — İnternet Programcılığı Dersi Dönem Projesi  
-> Stack: `Node.js` · `Express` · `PostgreSQL` · `Sequelize` · `Python FastAPI` · `Bootstrap 5`
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express.js-4.x-000000?logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-4169E1?logo=postgresql&logoColor=white)
+![Sequelize](https://img.shields.io/badge/Sequelize-ORM-52B0E7?logo=sequelize&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)
+![License](https://img.shields.io/badge/Lisans-MIT-slate)
 
----
+**Türkçe müşteri yorumlarını yapay zeka destekli duygu analiziyle yöneten, çok rollü (Müşteri · İşletme Sahibi · Yönetici) tam yığın web platformu.**
 
-## 🎯 Proje Hakkında
-
-MüşteriYorum; müşterilerin işletmelere yorum bırakabildiği, işletme sahiplerinin bu yorumları yönetip analiz edebildiği ve yöneticilerin sistemi denetleyebildiği **üç katmanlı** bir web uygulamasıdır.
-
-Her yorum sisteme eklendiğinde arka planda **Python FastAPI** servisi devreye girer: yorum metni **TF-IDF + Lojistik Regresyon** modelinden geçer ve otomatik olarak `olumlu / olumsuz / nötr` etiketiyle birlikte konu etiketiyle kaydedilir. İşletme sahibi panelinde bu etiketler grafik raporlara dönüşür.
-
----
-
-## ✨ Özellikler
-
-### 👤 Müşteri
-- İşletmeleri ada, şehre ve kategoriye göre arama / filtreleme
-- Yıldız puanı + metin ile yorum bırakma
-- Geçmiş yorumları görüntüleme ve silme
-- Profil güncelleme · Hesap silme
-
-### 🏪 İşletme Sahibi
-- Gelen yorumları duygu renk kodlamasıyla listeleme *(yeşil / kırmızı / sarı)*
-- Yorumlara resmi yanıt yazma
-- **CSV ile toplu yorum yükleme** — tek seferde yüzlerce yorum
-- Grafik tabanlı duygu dağılımı raporu
-- Profil güncelleme · Hesap silme
-
-### 🔐 Yönetici
-- Tüm kullanıcıları, işletmeleri ve yorumları yönetme
-- Sistem geneli istatistikleri görüntüleme
-
-### 🤖 Yapay Zeka
-- TF-IDF + Lojistik Regresyon ile Türkçe duygu sınıflandırma
-- Konu etiketleme: **hizmet · fiyat · ürün · hijyen · teslimat**
-- SMOTE ile sınıf dengesi — olumsuz yorumlar gözden kaçmaz
-
-### 🔌 API
-- JWT + rol tabanlı kimlik doğrulama *(müşteri / isletme_sahibi / admin)*
-- **Swagger UI** entegreli geliştirici dokümantasyon sayfası
+> **Geliştirici:** Muhammed Çelik — İnternet Programcılığı & Yapay Zeka Dersi Projesi  
+> **Ayrıntılı Mimari Doküman:** [`docs/MIMARI_DOKUMANI.md`](docs/MIMARI_DOKUMANI.md)
 
 ---
 
-## 🗂️ Teknoloji Yığını
+## Proje Hakkında
+
+**MüşteriYorum**, müşterilerin işletmelere puan ve yorum bırakabildiği, işletme sahiplerinin gelen yorumları duygu analiziyle takip edip PDF/Excel raporlar alabildiği ve yöneticilerin tüm sistemi denetleyebildiği **üç katmanlı** bir web uygulamasıdır.
+
+Sisteme yeni bir yorum eklendiğinde arka planda **Python FastAPI** servisi (`YZ_API_URL`) devreye girer; metin **TF-IDF + Lojistik Regresyon** modelinden geçerek `olumlu / olumsuz / nötr` duygu etiketiyle kaydedilir. Yapay zeka servisi kapalı olsa dahi yerleşik fallback mekanizması sayesinde platform kesintisiz çalışmaya devam eder.
+
+```mermaid
+flowchart LR
+    U[Tarayıcı / Bootstrap 5 UI] -->|HTTP + JWT Bearer| API[Node.js & Express API]
+    API -->|Sequelize ORM| DB[(PostgreSQL)]
+    API -->|Asenkron HTTP| AI[Python FastAPI NLP Servisi]
+    API -->|PDFKit & XLSX| RPT[PDF / Excel Rapor Çıktısı]
+```
+
+---
+
+## Özellikler
+
+### Müşteri (`musteri`)
+- İşletmeleri ada, şehre, ilçeye ve kategoriye göre arama ve filtreleme
+- Yıldız puanı ve metinle yorum bırakma
+- Kendi yorumlarını görüntüleme ve silme
+- Profil bilgilerini güncelleme ve hesap yönetimi
+
+### İşletme Sahibi (`user`)
+- Gelen yorumları duygu renk kodlamasıyla listeleme, filtreleme ve resmi yanıt yazma
+- **CSV / Excel ile toplu yorum yükleme** (UTF-8 + BOM korumalı)
+- Grafik tabanlı duygu dağılımı, aylık trend ve akıllı aksiyon önerileri
+- **PDF** (`PDFKit`) ve **Excel** (`xlsx`) formatında rapor dışa aktarma
+
+### Yönetici (`admin`)
+- Sistem genelindeki kullanıcı, işletme ve yorumları tek panelden yönetme
+- Platform geneli özet istatistiklerini izleme
+
+### Güvenlik ve Yetkilendirme
+- **JWT (`jsonwebtoken`)** + **rol tabanlı erişim kontrolü** (`ara_yazilim/kimlik.js`, `ara_yazilim/rol.js`)
+- **bcryptjs** ile tuzlanmış şifre özetleme
+- Hassas yapılandırmalar tamamen ortam değişkenleri (`.env`) üzerinden yönetilir
+
+---
+
+## Teknoloji Yığını
 
 | Katman | Teknoloji |
-|---|---|
-| 🖥️ Sunucu | Node.js · Express.js |
-| 🗄️ Veritabanı | PostgreSQL · Sequelize ORM |
-| 🔑 Kimlik Doğrulama | JWT · bcryptjs |
-| 📁 Dosya Yükleme | Multer |
-| 🤖 Yapay Zeka | Python · FastAPI · scikit-learn |
-| 🎨 Arayüz | HTML5 · Bootstrap 5 · Vanilla JS |
+| :--- | :--- |
+| **Sunucu** | Node.js (≥ 20), Express.js |
+| **Veritabanı** | PostgreSQL (≥ 14), Sequelize ORM |
+| **Kimlik Doğrulama** | JWT (`jsonwebtoken`), `bcryptjs`, `express-validator` |
+| **Dosya & Raporlama** | `multer`, `xlsx`, `pdfkit` |
+| **Yapay Zeka (Opsiyonel)** | Python, FastAPI, scikit-learn (TF-IDF + Logistic Regression) |
+| **Arayüz** | HTML5, CSS3, Bootstrap 5, Chart.js, Vanilla ES6+ JS |
+| **Dağıtım** | Render (`render.yaml`) |
 
 ---
 
-## 🚀 Kurulum
+## Kurulum ve Çalıştırma
 
 ### Gereksinimler
 
-| Araç | Minimum Sürüm |
-|---|---|
-| Node.js | ≥ 18 |
+| Araç | Önerilen Sürüm |
+| :--- | :--- |
+| Node.js | ≥ 20 |
 | PostgreSQL | ≥ 14 |
-| Python *(opsiyonel)* | ≥ 3.10 |
+| Python *(opsiyonel YZ servisi için)* | ≥ 3.10 |
 
----
-
-### 🤖 Yapay Zeka Servisi *(Opsiyonel)*
-
-> Servis olmadan platform çalışmaya devam eder. Servis yokken yorum analizleri **beklemede** kalır; panel geri kalanı sorunsuz çalışır.
+### 1. Depoyu Klonlayın ve Bağımlılıkları Kurun
 
 ```bash
-# Bağımlılıkları yükle
-pip install fastapi uvicorn scikit-learn pandas
-
-# Servisi başlat
-uvicorn main:app --host 0.0.0.0 --port 8000
+git clone https://github.com/Muhammed4477/musteri-yorum-platformu-web.git
+cd musteri-yorum-platformu-web
+npm install
 ```
+
+### 2. Ortam Değişkenlerini Hazırlayın
+
+`.env.example` dosyasını kopyalayarak kendi `.env` dosyanızı oluşturun (`.env` dosyası `.gitignore` içindedir ve kesinlikle commit edilmemelidir):
+
+```bash
+cp .env.example .env
+```
+
+`.env` dosyasındaki PostgreSQL ve `JWT_SECRET` değerlerini kendi ortamınıza göre doldurun:
+
+```env
+PORT=3000
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=musteri_yorum
+DB_USER=kullanici_adiniz
+DB_PASS=sifreniz
+JWT_SECRET=guclu_rastgele_bir_anahtar_buraya
+JWT_EXPIRE=7d
+YZ_API_URL=http://localhost:8000/api/analyze
+```
+
+### 3. Veritabanını Oluşturun ve Sunucuyu Başlatın
+
+```sql
+CREATE DATABASE musteri_yorum;
+```
+
+```bash
+# Üretim modu
+npm start
+
+# Geliştirme modu (nodemon)
+npm run dev
+```
+
+İlk çalıştırmada Sequelize tüm tabloları, 5 temel kategoriyi ve varsayılan kayıtları otomatik oluşturur. Uygulama `http://localhost:3000` adresinde açılır.
+
+> **Not:** Yapay zeka servisi (`YZ_API_URL`) opsiyoneldir. Servis çalışmıyorken platform fallback analizle sorunsuz çalışmaya devam eder.
+
+### 4. Render ile Bulut Dağıtımı
+
+Repo kökündeki [`render.yaml`](render.yaml) dosyası ile Render üzerinde Web Service + PostgreSQL veritabanı tek adımda (Blueprint) dağıtılabilir. `JWT_SECRET` ve veritabanı bilgileri Render tarafından güvenli biçimde otomatik oluşturulur.
 
 ---
 
-## 📁 Proje Yapısı
+## Proje Yapısı
 
-```
-musteri-yorum-platformu/
-│
-├── sunucu.js                  # Express giriş noktası
-├── package.json
-├── .env.example               # Şablon — kopyalayıp .env yap
-│
+```text
+musteri-yorum-platformu-web/
+├── sunucu.js                  # Express giriş noktası ve veritabanı senkronizasyonu
+├── package.json               # Proje bağımlılıkları ve scriptler
+├── render.yaml                # Render Blueprint dağıtım yapılandırması
+├── .env.example               # Ortam değişkenleri şablonu
 ├── ayarlar/
-│   └── veritabani.js          # Sequelize bağlantı ayarları
-│
-├── modeller/                  # Sequelize (ORM) modelleri
+│   └── veritabani.js          # Sequelize PostgreSQL bağlantı ayarları
+├── modeller/                  # Sequelize ORM modelleri
 │   ├── Kullanici.js
 │   ├── Isletme.js
 │   ├── Yorum.js
 │   ├── AnalizSonucu.js
 │   ├── TopluYukleme.js
 │   └── Kategori.js
-│
-├── rotalar/                   # API uç noktaları
-│   ├── kimlik.js              # /api/auth  →  kayıt · giriş · profil · sil
+├── ara_yazilim/
+│   ├── kimlik.js              # JWT doğrulama ara yazılımı
+│   └── rol.js                 # Rol tabanlı yetkilendirme ara yazılımı
+├── rotalar/                   # REST API rotaları
+│   ├── kimlik.js              # /api/auth
 │   ├── isletmeler.js          # /api/businesses
 │   ├── musteri.js             # /api/musteri
-│   ├── yorumlar.js            # /api/isletme  →  yorum yönetimi
-│   ├── analiz.js              # /api/analiz
-│   ├── raporlar.js            # /api/raporlar
-│   └── yonetici.js            # /api/yonetici
-│
-├── ara_yazilim/
-│   ├── kimlik.js              # JWT doğrulama middleware
-│   └── rol.js                 # Rol kontrol middleware
-│
-├── arayuz/                    # Statik frontend
+│   ├── yorumlar.js            # /api/reviews
+│   ├── analiz.js              # /api/analysis
+│   ├── raporlar.js            # /api/reports
+│   └── yonetici.js            # /api/admin
+├── arayuz/                    # Statik web arayüzü (HTML / CSS / JS)
 │   ├── index.html             # Açılış sayfası
 │   ├── giris.html             # Giriş / Kayıt
-│   ├── musteri/               # Müşteri paneli (sidebar layout)
-│   ├── panel/                 # İşletme sahibi paneli
+│   ├── musteri/               # Müşteri sayfaları
+│   ├── panel/                 # İşletme sahibi kontrol paneli
+│   ├── analiz/                # Duygu analizi ve aksiyon ekranı
+│   ├── yorumlar/              # Yorum listesi, ekleme ve CSV yükleme
+│   ├── raporlar/              # PDF / Excel rapor indirme ekranı
 │   ├── yonetici/              # Yönetici paneli
-│   ├── gelistirici/           # Swagger UI — canlı API testi
-│   ├── betikler/              # Ortak JS  →  ana.js · altbilgi.js
-│   └── stiller/               # Ortak CSS  →  stil.css
-│
-└── uploads/                   # Yüklenen CSV'ler  (git'e dahil değil)
+│   ├── hakkinda/              # Hakkımızda sayfası
+│   ├── gelistirici/           # Geliştirici künyesi
+│   ├── iletisim/              # İletişim sayfası
+│   ├── betikler/              # Ortak JS (ana.js, grafikler.js, altbilgi.js, il-ilce.js)
+│   └── stiller/               # Ortak CSS (stil.css)
+├── docs/
+│   └── MIMARI_DOKUMANI.md     # Ayrıntılı mimari, veritabanı ve teknik doküman
+├── varliklar/fonts/           # PDF raporlama için Türkçe karakter destekli yazı tipleri
+└── uploads/                   # Geçici CSV/Excel yüklemeleri (.gitignore kapsamındadır)
 ```
 
 ---
 
-## 🔌 API Uç Noktaları
+## API Uç Noktaları
 
 ### Kimlik Doğrulama — `/api/auth`
+| Yöntem | Uç Nokta | Açıklama | Yetki |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | Yeni kullanıcı kaydı | Herkese açık |
+| `POST` | `/api/auth/login` | Giriş yap ve JWT al | Herkese açık |
+| `GET` | `/api/auth/me` | Aktif kullanıcı profili | JWT |
+| `PUT` | `/api/auth/me` | Profil ve şifre güncelleme | JWT |
+| `DELETE` | `/api/auth/me` | Hesabı kalıcı olarak sil | JWT |
 
-| Yöntem | Uç Nokta | Açıklama | Auth |
-|---|---|---|---|
-| `POST` | `/api/auth/kayit` | Yeni hesap oluştur | — |
-| `POST` | `/api/auth/giris` | Giriş yap · JWT al | — |
-| `GET` | `/api/auth/me` | Oturum bilgisi | ✅ |
-| `PUT` | `/api/auth/me` | Profil güncelle | ✅ |
-| `DELETE` | `/api/auth/me` | Hesabı kalıcı sil | ✅ |
+### İşletmeler & Müşteri — `/api/businesses` · `/api/musteri`
+| Yöntem | Uç Nokta | Açıklama | Yetki |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/businesses` | İşletmeleri listele ve filtrele | Herkese açık |
+| `GET` | `/api/businesses/:id` | İşletme detayı ve yorumları | Herkese açık |
+| `POST` | `/api/musteri/yorum` | Yeni müşteri yorumu ekle | `musteri` |
+| `GET` | `/api/musteri/yorumlarim` | Kullanıcının kendi yorumları | `musteri` |
+| `DELETE` | `/api/musteri/yorum/:id` | Kendi yorumunu sil | `musteri` |
 
-### İşletmeler — `/api/businesses`
+### Yorum Yönetimi, Analiz & Raporlar — `/api/reviews` · `/api/analysis` · `/api/reports`
+| Yöntem | Uç Nokta | Açıklama | Yetki |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/reviews` | İşletme yorumlarını listele | JWT |
+| `POST` | `/api/reviews` | Manuel yorum ekle | JWT |
+| `PUT` | `/api/reviews/:id/yanit` | Yoruma işletme yanıtı ekle | JWT |
+| `POST` | `/api/reviews/upload` | CSV / Excel toplu yorum yükleme | JWT |
+| `GET` | `/api/analysis/summary` | Duygu dağılımı ve analiz özeti | JWT |
+| `GET` | `/api/analysis/aksiyonlar` | Öncelikli iyileştirme önerileri | JWT |
+| `POST` | `/api/analysis/trigger` | Seçili yorumları yeniden analiz et | JWT |
+| `GET` | `/api/reports/pdf` | PDF analiz raporu indir | JWT |
+| `GET` | `/api/reports/excel` | Excel rapor dışa aktar | JWT |
 
-| Yöntem | Uç Nokta | Açıklama | Auth |
-|---|---|---|---|
-| `GET` | `/api/businesses` | Tüm işletmeleri listele | — |
-| `GET` | `/api/businesses/:id` | İşletme detayı + yorumlar | — |
-
-### Müşteri — `/api/musteri`
-
-| Yöntem | Uç Nokta | Açıklama | Auth |
-|---|---|---|---|
-| `POST` | `/api/musteri/yorum` | Yorum bırak | ✅ müşteri |
-| `GET` | `/api/musteri/yorumlarim` | Kendi yorumlarım | ✅ müşteri |
-| `DELETE` | `/api/musteri/yorum/:id` | Yorumu sil | ✅ müşteri |
-
-### İşletme Sahibi — `/api/isletme`
-
-| Yöntem | Uç Nokta | Açıklama | Auth |
-|---|---|---|---|
-| `GET` | `/api/isletme/yorumlar` | Gelen yorumlar | ✅ isletme |
-| `POST` | `/api/isletme/yanit/:id` | Yoruma yanıt yaz | ✅ isletme |
-| `POST` | `/api/isletme/toplu-yukle` | CSV ile toplu yükleme | ✅ isletme |
-| `GET` | `/api/raporlar/duygu` | Duygu dağılımı raporu | ✅ isletme |
-
-> 📖 Tam dokümantasyon ve **canlı API testi** için `http://localhost:3000/gelistirici/` adresini ziyaret et.
-
----
-
-## 🚦 Hızlı Başlangıç Kontrol Listesi
-
-| # | Adım | Komut |
-|---|---|---|
-| ☐ | Repoyu klonla | `git clone ...` |
-| ☐ | Bağımlılıkları yükle | `npm install` |
-| ☐ | `.env` dosyasını oluştur | `cp .env.example .env` |
-| ☐ | Veritabanını oluştur | `CREATE DATABASE musteri_yorum;` |
-| ☐ | Sunucuyu başlat | `npm run dev` |
-| ☐ | *(Opsiyonel)* YZ servisini başlat | `uvicorn main:app --port 8000` |
-| ☐ | Tarayıcıda aç | `http://localhost:3000` |
+### Yönetici — `/api/admin`
+| Yöntem | Uç Nokta | Açıklama | Yetki |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/admin/stats` | Sistem geneli istatistikler | `admin` |
+| `GET` | `/api/admin/users` | Tüm kullanıcıları listele | `admin` |
+| `GET` | `/api/admin/businesses` | Tüm işletmeleri listele | `admin` |
+| `GET` | `/api/admin/reviews` | Tüm yorumları listele | `admin` |
 
 ---
 
-## 📄 Lisans
+## Lisans
 
-Bu proje **İnternet Programcılığı** dersi kapsamında akademik amaçla geliştirilmiştir.
+Bu proje [MIT Lisansı](LICENSE) altında lisanslanmıştır.

@@ -1,6 +1,6 @@
 /* =====================================================
    MüşteriYorum — Reusable Premium Footer
-   Kullanım: <script src="/js/footer.js" defer></script>
+   Kullanım: <script src="/betikler/altbilgi.js" defer></script>
    Sayfa yüklendiğinde <body> sonuna otomatik enjekte eder.
    ===================================================== */
 (function () {
@@ -37,15 +37,15 @@
       <div class="col-lg-2 col-md-6 col-6">
         <div class="footer-heading">Platform</div>
         <a href="/" class="footer-link">Ana Sayfa</a>
-        <a href="/about/" class="footer-link">Hakkımızda</a>
+        <a href="/hakkinda/" class="footer-link">Hakkımızda</a>
         <a href="/gelistirici/" class="footer-link">Geliştirici</a>
-        <a href="/contact/" class="footer-link">İletişim</a>
+        <a href="/iletisim/" class="footer-link">İletişim</a>
       </div>
 
       <div class="col-lg-2 col-md-6 col-6">
         <div class="footer-heading">Hesap</div>
         <a href="/giris.html" class="footer-link">Giriş Yap</a>
-        <a href="/login.html#register" class="footer-link">Kayıt Ol</a>
+        <a href="/giris.html#register" class="footer-link">Kayıt Ol</a>
         <a href="/panel/" class="footer-link">Dashboard</a>
       </div>
 
